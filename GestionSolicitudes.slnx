@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="GestionSolicitudes.Api/GestionSolicitudes.Api.csproj" />
+  <Project Path="GestionSolicitudes.Tests/GestionSolicitudes.Tests.csproj" Id="b0618543-36bd-4f49-8d34-d4c87aeafce7" />
 </Solution>
