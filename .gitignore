@@ -1,0 +1,23 @@
+# Archivos de compilación
+[Bb]in/
+[Oo]bj/
+
+# Archivos de Visual Studio
+.vs/
+*.user
+*.suo
+*.cache
+
+# Secretos y credenciales
+secrets.json
+appsettings.Development.json
+
+# Archivos temporales
+[Tt]emp/
+[Tt]mp/
+*.log
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
