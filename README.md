@@ -159,6 +159,52 @@ The API uses HTTP status codes to communicate operation results:
 | 404 | Resource not found |
 | 500 | Internal server error |
 
+
+## Testing
+
+The solution includes unit tests and integration tests using xUnit.
+
+### Unit Tests
+
+Unit tests validate the `SolicitudService` business logic using Entity Framework Core InMemory.
+
+They cover:
+- Creating a request.
+- Retrieving all requests.
+- Retrieving a request by ID.
+- Handling non-existing requests.
+- Updating existing requests.
+- Deleting existing requests.
+- Handling deletion of non-existing requests.
+
+### Integration Tests
+
+Integration tests use `WebApplicationFactory` to execute HTTP requests against the API.
+
+The test environment replaces the PostgreSQL provider with an isolated Entity Framework Core InMemory database.
+
+They cover:
+- GET all requests (200 OK).
+- GET an existing request (200 OK).
+- GET a non-existing request (404 Not Found).
+- POST a new request (201 Created).
+- POST invalid request data (400 Bad Request).
+- PUT an existing request (204 No Content).
+- DELETE an existing request (204 No Content).
+
+### Running Tests
+
+From the solution directory, run:
+
+```bash
+dotnet test
+```
+
+The test suite currently contains:
+- 7 unit tests.
+- 7 integration tests.
+- 14 tests in total.
+
 ## Future Improvements
 
 - Frontend application using React and TypeScript.
