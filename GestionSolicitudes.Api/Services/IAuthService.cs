@@ -1,4 +1,4 @@
-﻿using GestionSolicitudes.Api.DTOs;
+using GestionSolicitudes.Api.DTOs;
 using GestionSolicitudes.Api.Models;
 
 namespace GestionSolicitudes.Api.Services
@@ -13,5 +13,11 @@ namespace GestionSolicitudes.Api.Services
             int usuarioId,
             int administradorId,
             string nuevoRol);
+
+        Task<RefreshTokenResult> CrearSesionAsync(int usuarioId);
+
+        Task<RefreshTokenResult> RenovarSesionAsync(string refreshToken);
+
+        Task RevocarSesionAsync(string refreshToken);
     }
 }

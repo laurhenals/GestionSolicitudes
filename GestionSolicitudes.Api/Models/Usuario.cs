@@ -1,4 +1,3 @@
-
 using System.ComponentModel.DataAnnotations;
 
 namespace GestionSolicitudes.Api.Models
@@ -23,7 +22,6 @@ namespace GestionSolicitudes.Api.Models
         [StringLength(20)]
         public string Rol { get; set; } = "Usuario";
 
-        public DateTime FechaCreacion { get; set; }
-            = DateTime.UtcNow;
+        public DateTime FechaCreacion { get; set; } = DateTime.UtcNow;
     }
 }

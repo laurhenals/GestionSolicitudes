@@ -1,4 +1,3 @@
-﻿
 using GestionSolicitudes.Api.Models;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
@@ -16,7 +15,7 @@ namespace GestionSolicitudes.Api.Services
             _configuration = configuration;
         }
 
-        public string GenerarToken(Usuario usuario)
+        public string GenerarToken(Usuario usuario, Guid sessionId)
         {
             var clave = _configuration["Jwt:Key"]
                 ?? throw new InvalidOperationException(
@@ -33,7 +32,8 @@ namespace GestionSolicitudes.Api.Services
                 new Claim(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
                 new Claim(ClaimTypes.Name, usuario.Nombre),
                 new Claim(ClaimTypes.Email, usuario.Email),
-                new Claim(ClaimTypes.Role, usuario.Rol)
+                new Claim(ClaimTypes.Role, usuario.Rol),
+                new Claim("sid", sessionId.ToString())
             };
 
             var llave = new SymmetricSecurityKey(
@@ -48,8 +48,7 @@ namespace GestionSolicitudes.Api.Services
                 audience: audiencia,
                 claims: claims,
                 expires: DateTime.UtcNow.AddMinutes(duracion),
-                signingCredentials: credenciales
-            );
+                signingCredentials: credenciales);
 
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
