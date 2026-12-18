@@ -4,9 +4,9 @@ namespace GestionSolicitudes.Api.Services
 {
     public interface ISolicitudService
     {
-        Task<List<Solicitud>> ObtenerTodasAsync();
+        Task<List<Solicitud>> ObtenerTodasAsync(int? usuarioId);
 
-        Task<Solicitud?> ObtenerPorIdAsync(int id);
+        Task<Solicitud?> ObtenerPorIdAsync(int id, int? usuarioId);
 
         Task CrearAsync(Solicitud solicitud);
 

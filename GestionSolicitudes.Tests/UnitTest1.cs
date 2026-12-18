@@ -1,5 +1,4 @@
-﻿
-using GestionSolicitudes.Api.Data;
+﻿using GestionSolicitudes.Api.Data;
 using GestionSolicitudes.Api.Models;
 using GestionSolicitudes.Api.Services;
 using Microsoft.EntityFrameworkCore;
@@ -64,7 +63,7 @@ namespace GestionSolicitudes.Tests
 
             var servicio = new SolicitudService(context);
 
-            var resultado = await servicio.ObtenerTodasAsync();
+            var resultado = await servicio.ObtenerTodasAsync(null);
 
             Assert.Equal(2, resultado.Count);
         }
@@ -86,7 +85,9 @@ namespace GestionSolicitudes.Tests
 
             var servicio = new SolicitudService(context);
 
-            var resultado = await servicio.ObtenerPorIdAsync(solicitud.Id);
+            var resultado = await servicio.ObtenerPorIdAsync(
+                solicitud.Id,
+                null);
 
             Assert.NotNull(resultado);
             Assert.Equal(solicitud.Id, resultado.Id);
@@ -99,7 +100,7 @@ namespace GestionSolicitudes.Tests
             using var context = CrearContexto();
             var servicio = new SolicitudService(context);
 
-            var resultado = await servicio.ObtenerPorIdAsync(999);
+            var resultado = await servicio.ObtenerPorIdAsync(999, null);
 
             Assert.Null(resultado);
         }

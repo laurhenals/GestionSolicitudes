@@ -1,18 +1,31 @@
-# Archivos de compilación
+@'
+# Compilación
 [Bb]in/
 [Oo]bj/
 
-# Archivos de Visual Studio
+# Visual Studio
 .vs/
 *.user
 *.suo
 *.cache
 
-# Secretos y credenciales
+# Configuración local y secretos
 secrets.json
 appsettings.Development.json
+appsettings.*.json
 
-# Archivos temporales
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Certificados y claves
+*.pfx
+*.p12
+*.key
+*.pem
+
+# Temporales
 [Tt]emp/
 [Tt]mp/
 *.log
@@ -21,3 +34,4 @@ appsettings.Development.json
 .DS_Store
 Thumbs.db
 desktop.ini
+'@ | Set-Content .gitignore

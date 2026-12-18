@@ -1,19 +1,18 @@
-﻿
-using GestionSolicitudes.Api.DTOs;
+﻿using GestionSolicitudes.Api.DTOs;
 using GestionSolicitudes.Api.Models;
 using GestionSolicitudes.Api.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace GestionSolicitudes.Api.Controllers
 {
     /// <summary>
     /// Gestiona las solicitudes registradas en el sistema.
     /// </summary>
-    /// <remarks>
-    /// Permite consultar, crear, actualizar y eliminar solicitudes.
-    /// </remarks>
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class SolicitudesController : ControllerBase
     {
         private readonly ISolicitudService _solicitudService;
@@ -23,41 +22,61 @@ namespace GestionSolicitudes.Api.Controllers
             _solicitudService = solicitudService;
         }
 
-        /// <summary>
-        /// Obtiene todas las solicitudes registradas.
-        /// </summary>
-        /// <returns>Lista de solicitudes.</returns>
-        /// <response code="200">Solicitudes obtenidas correctamente.</response>
-        [ProducesResponseType(typeof(List<SolicitudRespuestaDto>), StatusCodes.Status200OK)]
+        private bool IntentarObtenerUsuarioId(out int usuarioId)
+        {
+            return int.TryParse(
+                User.FindFirstValue(ClaimTypes.NameIdentifier),
+                out usuarioId);
+        }
+
+        [ProducesResponseType(
+            typeof(List<SolicitudRespuestaDto>),
+            StatusCodes.Status200OK)]
         [HttpGet]
         public async Task<IActionResult> ObtenerSolicitudes()
         {
-            var solicitudes = await _solicitudService.ObtenerTodasAsync();
-
-            var respuesta = solicitudes.Select(s => new SolicitudRespuestaDto
+            if (!IntentarObtenerUsuarioId(out var usuarioId))
             {
-                Id = s.Id,
-                Titulo = s.Titulo,
-                Descripcion = s.Descripcion,
-                Estado = s.Estado,
-                FechaCreacion = s.FechaCreacion
-            }).ToList();
+                return Unauthorized();
+            }
+
+            int? filtroUsuarioId =
+                User.IsInRole("Administrador") ? null : usuarioId;
+
+            var solicitudes =
+                await _solicitudService.ObtenerTodasAsync(filtroUsuarioId);
+
+            var respuesta = solicitudes.Select(s =>
+                new SolicitudRespuestaDto
+                {
+                    Id = s.Id,
+                    Titulo = s.Titulo,
+                    Descripcion = s.Descripcion,
+                    Estado = s.Estado,
+                    FechaCreacion = s.FechaCreacion
+                }).ToList();
 
             return Ok(respuesta);
         }
-        /// <summary>
-        /// Obtiene una solicitud específica por su identificador.
-        /// </summary>
-        /// <param name="id">Identificador de la solicitud.</param>
-        /// <returns>La solicitud encontrada.</returns>
-        /// <response code="200">Solicitud encontrada correctamente.</response>
-        /// <response code="404">La solicitud no existe.</response>
-        [ProducesResponseType(typeof(SolicitudRespuestaDto), StatusCodes.Status200OK)]
+
+        [ProducesResponseType(
+            typeof(SolicitudRespuestaDto),
+            StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [HttpGet("{id}")]
         public async Task<IActionResult> ObtenerPorId(int id)
         {
-            var solicitud = await _solicitudService.ObtenerPorIdAsync(id);
+            if (!IntentarObtenerUsuarioId(out var usuarioId))
+            {
+                return Unauthorized();
+            }
+
+            int? filtroUsuarioId =
+                User.IsInRole("Administrador") ? null : usuarioId;
+
+            var solicitud = await _solicitudService.ObtenerPorIdAsync(
+                id,
+                filtroUsuarioId);
 
             if (solicitud == null)
             {
@@ -78,23 +97,25 @@ namespace GestionSolicitudes.Api.Controllers
 
             return Ok(respuesta);
         }
-        /// <summary>
-        /// Registra una nueva solicitud.
-        /// </summary>
-        /// <param name="dto">Datos necesarios para crear la solicitud.</param>
-        /// <returns>La solicitud creada con su identificador y fecha de creación.</returns>
-        /// <response code="201">Solicitud creada correctamente.</response>
-        /// <response code="400">Los datos enviados no cumplen las validaciones.</response>
-        [ProducesResponseType(typeof(SolicitudRespuestaDto), StatusCodes.Status201Created)]
+
+        [ProducesResponseType(
+            typeof(SolicitudRespuestaDto),
+            StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [HttpPost]
         public async Task<IActionResult> Crear(CrearSolicitudDto dto)
         {
+            if (!IntentarObtenerUsuarioId(out var usuarioId))
+            {
+                return Unauthorized();
+            }
+
             var solicitud = new Solicitud
             {
                 Titulo = dto.Titulo,
                 Descripcion = dto.Descripcion,
-                Estado = dto.Estado
+                Estado = dto.Estado,
+                UsuarioId = usuarioId
             };
 
             await _solicitudService.CrearAsync(solicitud);
@@ -111,21 +132,13 @@ namespace GestionSolicitudes.Api.Controllers
             return CreatedAtAction(
                 nameof(ObtenerPorId),
                 new { id = solicitud.Id },
-                respuesta
-            );
+                respuesta);
         }
-        /// <summary>
-        /// Actualiza los datos de una solicitud existente.
-        /// </summary>
-        /// <param name="id">Identificador de la solicitud que se actualizará.</param>
-        /// <param name="dto">Nuevos datos de la solicitud.</param>
-        /// <returns>Resultado de la actualización.</returns>
-        /// <response code="204">Solicitud actualizada correctamente.</response>
-        /// <response code="400">Los datos enviados no cumplen las validaciones.</response>
-        /// <response code="404">La solicitud no existe.</response>
+
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [Authorize(Roles = "Administrador")]
         [HttpPut("{id}")]
         public async Task<IActionResult> Actualizar(
             int id,
@@ -139,7 +152,8 @@ namespace GestionSolicitudes.Api.Controllers
                 Estado = dto.Estado
             };
 
-            var actualizado = await _solicitudService.ActualizarAsync(solicitud);
+            var actualizado =
+                await _solicitudService.ActualizarAsync(solicitud);
 
             if (!actualizado)
             {
@@ -151,19 +165,15 @@ namespace GestionSolicitudes.Api.Controllers
 
             return NoContent();
         }
-        /// <summary>
-        /// Elimina una solicitud existente.
-        /// </summary>
-        /// <param name="id">Identificador de la solicitud que se eliminará.</param>
-        /// <returns>Resultado de la eliminación.</returns>
-        /// <response code="204">Solicitud eliminada correctamente.</response>
-        /// <response code="404">La solicitud no existe.</response>
+
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [Authorize(Roles = "Administrador")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Eliminar(int id)
         {
-            var eliminado = await _solicitudService.EliminarAsync(id);
+            var eliminado =
+                await _solicitudService.EliminarAsync(id);
 
             if (!eliminado)
             {

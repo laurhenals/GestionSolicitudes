@@ -1,4 +1,5 @@
-﻿using GestionSolicitudes.Api.Data;
+﻿
+using GestionSolicitudes.Api.Data;
 using GestionSolicitudes.Api.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,15 +14,33 @@ namespace GestionSolicitudes.Api.Services
             _context = context;
         }
 
-        public async Task<List<Solicitud>> ObtenerTodasAsync()
+        public async Task<List<Solicitud>> ObtenerTodasAsync(int? usuarioId)
         {
-            return await _context.Solicitudes.ToListAsync();
+            var consulta = _context.Solicitudes.AsQueryable();
+
+            if (usuarioId.HasValue)
+            {
+                consulta = consulta.Where(
+                    s => s.UsuarioId == usuarioId.Value);
+            }
+
+            return await consulta.ToListAsync();
         }
 
-        public async Task<Solicitud?> ObtenerPorIdAsync(int id)
+        public async Task<Solicitud?> ObtenerPorIdAsync(
+            int id,
+            int? usuarioId)
         {
-            return await _context.Solicitudes
-                .FirstOrDefaultAsync(s => s.Id == id);
+            var consulta = _context.Solicitudes.AsQueryable();
+
+            if (usuarioId.HasValue)
+            {
+                consulta = consulta.Where(
+                    s => s.UsuarioId == usuarioId.Value);
+            }
+
+            return await consulta.FirstOrDefaultAsync(
+                s => s.Id == id);
         }
 
         public async Task CrearAsync(Solicitud solicitud)
@@ -34,7 +53,8 @@ namespace GestionSolicitudes.Api.Services
 
         public async Task<bool> ActualizarAsync(Solicitud solicitud)
         {
-            var solicitudExistente = await ObtenerPorIdAsync(solicitud.Id);
+            var solicitudExistente =
+                await ObtenerPorIdAsync(solicitud.Id, null);
 
             if (solicitudExistente == null)
             {
@@ -52,7 +72,7 @@ namespace GestionSolicitudes.Api.Services
 
         public async Task<bool> EliminarAsync(int id)
         {
-            var solicitud = await ObtenerPorIdAsync(id);
+            var solicitud = await ObtenerPorIdAsync(id, null);
 
             if (solicitud == null)
             {
